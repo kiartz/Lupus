@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lupus · Saggio</title>
+<meta name="claude:search" content="Taccuino del narratore per il gioco di ruolo Lupus (lupi mannari) in stile gioco da tavolo cartoon: tavolo rotondo con i personaggi disegnati, villaggio che passa dalla notte al giorno, gazzetta del mattino con titoli spiritosi. Guida la notte ruolo per ruolo, segna bersagli, protezioni, voti e linciaggi e tiene il diario della partita.">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#140c2a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gioco da tavolo cartoon, simpatico e un po' macabro, leggibile al buio
+   IDEA: la scatola del gioco: villaggio illustrato, carte personaggio, gettoni sul tavolo
+   PICTURE: tavolo rotondo con i ritratti cartoon dei giocatori, lapidi per i morti
+   COLOUR and TYPE: notte viola-blu con luna, giorno celeste con sole; pannelli prugna; oro per le azioni; Luckiest Guy + Nunito
+   LAYOUT: scena fissa sullo sfondo, contenuto a pannelli, barra pollice in basso */
+:root{color-scheme:dark;--ink:#fff7ea;--dim:#cbbfdc;--pan:rgba(38,24,58,.9);--pan2:#3a2758;--line:#5a4380;--gold:#ffc93c;--gold2:#d9961a;--red:#ff4d5e;--red2:#b71f33;--grn:#4fd08a;--blu:#5aa8ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom));background:#1a1238}
+h1,h2,h3,.lg{font-family:'Luckiest Guy',cursive;font-weight:400;margin:0;line-height:1.05;letter-spacing:.5px;text-wrap:balance}
+h2{font-size:26px;margin:4px 0 10px;text-shadow:0 3px 0 #0006;color:var(--gold)}
+h3{font-size:21px}
+#scene{position:fixed;inset:0;z-index:-1;overflow:hidden}#scene svg{width:100%;height:100%}
+.sky1{stop-color:#0d0a2b;transition:stop-color 1.2s}.sky2{stop-color:#3b2468;transition:stop-color 1.2s}
+.day .sky1{stop-color:#4fb3ff}.day .sky2{stop-color:#bfe6ff}
+.star{fill:#fff}.day .star{opacity:0}
+.orb{transition:transform 1.2s cubic-bezier(.5,1.6,.5,1)}.sun{transform:translateY(400px)}.day .sun{transform:none}.day .moon{transform:translateY(400px)}
+.hill1{fill:#24173f}.hill2{fill:#170f2c}.house{fill:#120b22}.roof{fill:#0c0718}.win{fill:#ffcf5a}
+.day .hill1{fill:#7fcf6a}.day .hill2{fill:#55b04f}.day .house{fill:#f4e2c4}.day .roof{fill:#d9573f}.day .win{fill:#6fb7e8}
+.cloud{fill:#fff;opacity:0}.day .cloud{opacity:.9}
+header{position:sticky;top:0;z-index:5;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;gap:10px;align-items:center;background:linear-gradient(#140c2ae6,#140c2a00)}
+header h1{font-size:28px;flex:1;color:var(--gold);text-shadow:0 3px 0 #000a}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px 2px 3px;border-radius:99px;background:var(--pan2);border:2px solid var(--line);font-weight:900;font-size:15px;white-space:nowrap}
+.badge svg{width:28px;height:28px}
+main{max-width:760px;margin:0 auto;padding:4px 14px 16px}
+section{display:none}section.on{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+.card{background:var(--pan);border:3px solid var(--line);border-radius:20px;padding:12px;margin-bottom:10px;box-shadow:0 6px 0 #0005}
+.muted{color:var(--dim);font-size:15px;font-weight:600}
+button,.btn{font:900 16px Nunito,sans-serif;color:var(--ink);background:var(--pan2);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:9px 14px;min-height:46px;cursor:pointer;transition:transform .06s}
+button:active{transform:translateY(3px);border-bottom-width:2px}
+button.p{background:linear-gradient(var(--gold),#ffb21e);color:#3a2100;border-color:var(--gold2)}
+button.r{background:linear-gradient(#ff6676,var(--red));border-color:var(--red2);color:#fff}
+button.g{background:#ffffff14}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:700 16px Nunito,sans-serif;color:var(--ink);background:#1b1130;border:2px solid var(--line);border-radius:12px;padding:10px;min-height:46px;width:100%}
+textarea{min-height:80px}label{display:block;margin-top:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>.no{flex:none}
+.fig{position:relative;aspect-ratio:1;max-width:540px;margin:0 auto 8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tok{cursor:pointer}.tok:hover .tk{transform:scale(1.08)}.tk{transform-box:fill-box;transform-origin:center;transition:transform .15s}
+.pl{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,12em) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:2px dashed var(--line)}
+.pl:last-child{border:0}.av{width:44px;height:44px;display:block}
+.pname{font-weight:900;font-size:17px;cursor:pointer}
+.dead .pname{text-decoration:line-through;opacity:.6}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.tag{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:#ffffff1c;white-space:nowrap}
+.tag.k{background:var(--red2)}.tag.s{background:#1f7a4c}.tag.w{background:#9a6a12}.tag.b{background:#a3346f}
+.bubble{position:relative;font:400 19px/1.25 'Luckiest Guy',cursive;letter-spacing:.4px;color:#2a1846;background:#fff7ea;border-radius:20px;padding:10px 14px;margin:10px 0 8px;box-shadow:0 5px 0 #0004}
+.bubble:before{content:"";position:absolute;left:34px;top:-14px;border:9px solid transparent;border-bottom:10px solid #fff7ea}
+.hero{display:flex;gap:14px;align-items:center}.hero svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 5px 0 #0005)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:6px}.chip{display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:99px;min-height:42px;font-size:15px;overflow:hidden;white-space:nowrap}.chip svg{width:30px;height:30px;flex:none}
+.chip.sel{background:linear-gradient(var(--gold),#ffb21e);color:#3a2100;border-color:var(--gold2)}
+.chip.sel.kill{background:linear-gradient(#ff6676,var(--red));color:#fff;border-color:var(--red2)}.chip.sel.protect{background:linear-gradient(#6fe3a2,#2fb06b);color:#06351c;border-color:#1f7a4c}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px}.steps button{flex:none;font-size:14px;min-height:40px;padding:4px 12px 4px 4px;display:inline-flex;align-items:center;gap:6px;border-radius:99px}
+.steps button svg{width:30px;height:30px}.steps button.on{background:var(--gold);color:#3a2100;border-color:var(--gold2)}.steps button.done:not(.on){border-color:var(--grn)}
+.res{font:400 22px 'Luckiest Guy',cursive;letter-spacing:.4px;padding:12px 14px;border-radius:16px;margin-top:12px;text-align:center}
+.res.l{background:var(--red2);animation:shake .4s}.res.v{background:#1f7a4c}
+@keyframes shake{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.warn{background:#5a3e0c;border:2px solid #b5851e;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px}
+.paper{background:#f6ecd4;color:#2b2118;border-radius:6px;padding:16px;box-shadow:0 8px 0 #0005;transform:rotate(-.6deg);font-family:Georgia,serif}
+.paper .mast{font:900 20px/1 Georgia,serif;text-align:center;border-bottom:3px double #2b2118;padding-bottom:6px;text-transform:uppercase}
+.paper .ed{display:flex;justify-content:space-between;font:italic 13px Georgia,serif;border-bottom:1px solid #2b2118;padding:3px 0;margin-bottom:10px}
+.news{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #2b211833}.news svg{width:42px;height:42px;flex:none}
+.news b{font:900 16px/1.2 Georgia,serif;display:block}.news input{width:22px;min-height:22px;flex:none;accent-color:#b71f33}
+.big{font:400 44px 'Luckiest Guy',cursive;text-align:center;color:var(--gold);text-shadow:0 4px 0 #0007;font-variant-numeric:tabular-nums}
+.vote{display:grid;grid-template-columns:minmax(0,1fr) 44px 36px 44px;gap:6px;align-items:center;padding:3px 0}.vote button{min-height:42px;padding:4px 8px}
+.vote .who{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px 4px 4px}.vote .who svg{width:32px;height:32px}
+.vote .n{text-align:center;font:400 26px 'Luckiest Guy',cursive}
+.vote .top{border-color:var(--red);background:#5e1830}
+.log{font-size:15px;border-left:3px solid var(--line);padding:2px 0 8px 12px;margin-left:4px}.log i{color:var(--gold);font-style:normal;font-weight:900}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.rc{background:var(--pan);border:3px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #0005;display:flex;flex-direction:column}
+.rc .top{display:flex;align-items:center;gap:10px;padding:10px 12px;position:relative}.rc .top svg{width:52px;height:52px;flex:none}
+.rc .num{position:absolute;right:10px;top:8px;font:400 22px 'Luckiest Guy',cursive;color:#fff8}
+.rc{cursor:pointer}.rc p{margin:0;padding:8px 12px 10px;font-size:13px;flex:1;color:var(--dim)}
+.pc{position:absolute;left:8px;bottom:6px;background:#fff;color:#c2283b;font:400 17px 'Luckiest Guy',cursive;border-radius:6px;padding:2px 7px 0;box-shadow:0 2px 0 #0006;border:2px solid #1d1030}
+.pcs{display:inline-block;background:#fff;color:#c2283b;font:400 16px 'Luckiest Guy',cursive;border-radius:6px;padding:2px 7px 0;border:2px solid #1d1030;margin-bottom:4px}
+.t-lupi{background:linear-gradient(135deg,#c2283b,#7a1430)}.t-villaggio{background:linear-gradient(135deg,#3f7fe0,#27449c)}.t-criceto{background:linear-gradient(135deg,#f0a92b,#b8661a)}.t-altro{background:linear-gradient(135deg,#9a5be0,#5a2f9c)}
+.team-lupi{color:#ff8f9a}.team-villaggio{color:#9cc8ff}.team-altro{color:#d6b3ff}
+.sheet{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}.sheet>div{background:#2a1a44;border:3px solid var(--line);border-bottom:0;width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#140c2a;border-top:3px solid var(--line);padding:4px 4px env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:var(--dim);font:900 12px Nunito,sans-serif;padding:6px 2px 8px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:14px}
+nav button svg{width:30px;height:30px}nav button.on{color:var(--gold);background:#ffffff12}nav button:active{transform:scale(.92)}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none;display:none;align-items:center;justify-content:center;flex-direction:column}
+#fx.on{display:flex;pointer-events:auto}#fx .t{font:400 46px 'Luckiest Guy',cursive;color:var(--gold);text-shadow:0 5px 0 #000a;text-align:center;padding:0 20px}
+#fx.tr{background:#0d0a2bcc;animation:fade 1.6s forwards}@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+#fx.tr svg{width:130px;height:130px;animation:rise 1.2s ease-out}@keyframes rise{from{transform:translateY(80px) scale(.6);opacity:0}}
+#fx.vic{background:#0d0a2be6}#fx.vic svg.hv{width:170px;height:170px;animation:bounce 1s infinite alternate}@keyframes bounce{to{transform:translateY(-12px) rotate(3deg)}}
+.cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.blink{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
+.day section>p.muted{color:#1d1030;font-weight:800}.day h2{text-shadow:0 3px 0 #1d1030,0 0 2px #1d1030}
+details.rules summary{cursor:pointer;color:var(--dim);font-size:14px;font-weight:800}details.rules p{margin:4px 0 0;font-size:14px;color:var(--dim)}
+.abar{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:4;margin:0 -14px;padding:16px 14px 8px;display:flex;gap:8px;background:linear-gradient(#140c2a00,#140c2ae6 45%)}.abar>*{flex:1}
+.tm{display:flex;align-items:center;gap:6px}.tm .big{flex:1;text-align:left}
+.pl .rs{min-height:40px;padding:6px 8px;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:480px){.pl{grid-template-columns:38px minmax(0,1fr) minmax(0,9em);gap:8px;padding:5px 0}.pl>button{display:none}.av{width:38px;height:38px}header h1{font-size:23px}.badge{font-size:13px}.badge svg{width:24px;height:24px}}
+</style></head><body>
+<div id="scene"></div>
+<header><h1 id="hd">Lupus</h1><span id="cnt" class="row no" style="gap:6px"></span></header>
+<main>
+<section id="v-tavolo">
+  <div class="fig"><svg id="table" viewBox="-20 -20 440 440" aria-label="Tavolo dei giocatori"></svg></div>
+  <div id="comp" class="tags" style="justify-content:center;margin-bottom:8px"></div>
+  <p class="muted" id="sample" hidden style="text-align:center;margin:0 0 8px">Partita d'esempio</p>
+  <div class="card">
+    <div class="row" style="margin-bottom:6px"><input id="newName" placeholder="Nome del giocatore…" autocomplete="off"><button class="p no" id="addP">Aggiungi</button></div>
+    <div id="plist"></div>
+  </div>
+  <div class="row"><button class="g" id="newGame">Nuova partita</button><button class="g" id="sameGame">Rigioca stessi nomi</button></div>
+</section>
+
+<section id="v-notte">
+  <span id="nTitle" hidden></span>
+  <div class="steps" id="steps"></div>
+  <div class="card" id="stepCard"></div>
+  <div class="abar"><button id="prevS" style="flex:0 0 30%">Indietro</button><button class="p" id="nextS">Avanti</button></div>
+</section>
+
+<section id="v-giorno">
+  <span id="dTitle" hidden></span>
+  <div class="card tm"><div class="big" id="timer">3:00</div><button id="tMinus">−30</button><button class="p" id="tGo">Avvia</button><button id="tPlus">+30</button></div>
+  <div class="card"><div id="votes"></div></div>
+  <div class="abar"><button id="noLynch">Nessun linciato</button><button class="p" id="toNight">Cala la notte</button></div>
+</section>
+
+<section id="v-ruoli">
+  <h2>Il mazzo dei ruoli</h2>
+  <div class="rgrid" id="rlist"></div>
+  <button class="p" id="addRole" style="width:100%;margin-top:10px">Nuovo ruolo</button>
+</section>
+
+<section id="v-diario">
+  <h2>Diario</h2>
+  <div class="card"><textarea id="notes" placeholder="Appunti segreti…"></textarea></div>
+  <div class="card" id="log"></div>
+  <div class="row"><button id="undo">Annulla</button><button id="copy">Backup</button><button id="paste">Ripristina</button></div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="tavolo"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="17" rx="12" ry="8" fill="#8a5a2b"/><ellipse cx="16" cy="15" rx="12" ry="8" fill="#c98a4b"/><circle cx="11" cy="14" r="2.5" fill="#ff4d5e"/><circle cx="17" cy="12" r="2.5" fill="#5aa8ff"/><circle cx="21" cy="16" r="2.5" fill="#ffc93c"/></svg>Tavolo</button>
+  <button data-v="notte"><svg viewBox="0 0 32 32"><path d="M24 20A10 10 0 0 1 12 6a11 11 0 1 0 12 14z" fill="#ffe9a8"/><circle cx="25" cy="7" r="1.5" fill="#fff"/><circle cx="28" cy="13" r="1" fill="#fff"/></svg>Notte</button>
+  <button data-v="giorno"><svg viewBox="0 0 32 32"><g stroke="#ffb21e" stroke-width="3" stroke-linecap="round"><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M6 26l3-3M23 9l3-3"/></g><circle cx="16" cy="16" r="7" fill="#ffc93c"/></svg>Giorno</button>
+  <button data-v="ruoli"><svg viewBox="0 0 32 32"><rect x="5" y="6" width="15" height="21" rx="3" fill="#3f7fe0" transform="rotate(-10 12 16)"/><rect x="12" y="5" width="15" height="21" rx="3" fill="#c2283b" stroke="#fff" stroke-width="1.5" transform="rotate(8 20 16)"/></svg>Ruoli</button>
+  <button data-v="diario"><svg viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="25" rx="3" fill="#8a5a2b"/><rect x="9" y="6" width="15" height="21" rx="2" fill="#f6ecd4"/><path d="M12 11h9M12 15h9M12 19h6" stroke="#8a5a2b" stroke-width="2"/></svg>Diario</button>
+</nav>
+
+<div class="sheet" id="sheet"><div id="sheetIn"></div></div>
+<div id="fx"></div>
+
+<script>
+{
+const KEY='lupus-saggio-v1';
+const TEAMS={lupi:'Cattivi',villaggio:'Buoni',altro:'Solitario'};
+const ACTS={none:'Nessuna azione',meet:'Si riconoscono',kill:'Uccide (vittima)',protect:'Salva (anche se stesso)',heal1:'Salva chi sta morendo (1 volta)',see:'Vede buono / cattivo',medium:'Vede l\'ultimo linciato',mark:'Indica un giocatore',copy:'Copia un ruolo'};
+const WHEN={never:'Non si sveglia',first:'Solo 1ª notte',always:'Ogni notte',second:'Dalla 2ª notte'};
+const DEF_ROLES=[
+ {id:'amante',card:'2',name:'Amante',team:'villaggio',seen:'buono',when:'first',act:'meet',desc:'Due persone legate. Se uno muore di NOTTE muore anche l\'altro. Se uno viene linciato di GIORNO muore solo lui.',call:'Amanti, svegliatevi e guardatevi negli occhi. … Amanti, tornate a dormire.'},
+ {id:'lupo',card:'A',name:'Lupo',team:'lupi',seen:'cattivo',when:'always',act:'kill',desc:'Ogni notte i lupi scelgono insieme chi uccidere. Vincono quando i cattivi sono pari o più dei buoni.',call:'Lupi, svegliatevi. Scegliete in silenzio la vostra vittima. … Lupi, tornate a dormire.'},
+ {id:'guaritrice',card:'Q',name:'Guaritrice',team:'villaggio',seen:'buono',when:'always',act:'protect',desc:'Ogni notte sceglie chi salvare, senza sapere chi sta morendo. Può salvare anche se stessa.',call:'Guaritrice, svegliati. Chi vuoi salvare stanotte? … Guaritrice, torna a dormire.'},
+ {id:'annibale',card:'K',name:'Annibale',team:'villaggio',seen:'buono',when:'always',act:'heal1',desc:'Sa chi sta morendo e decide se salvarlo. Può salvare una sola persona in tutta la partita, anche se stesso.',call:'Annibale, svegliati. Ecco chi sta morendo stanotte: vuoi salvarlo? … Annibale, torna a dormire.'},
+ {id:'veggente',card:'J',name:'Veggente',team:'villaggio',seen:'buono',when:'always',act:'see',desc:'Ogni notte chiede se un giocatore è buono (pollice su) o cattivo (pollice giù). Vede il Criceto cattivo, lo Zombie buono finché non si trasforma, il Pazzo buono.',call:'Veggente, svegliati. Indica il giocatore: ti dirò se è buono o cattivo. … Veggente, torna a dormire.'},
+ {id:'zombie',card:'10',name:'Zombie',team:'villaggio',seen:'buono',when:'never',act:'none',desc:'Buono finché vive. Se ucciso di NOTTE diventa Lupo (e cattivo per tutto). Di GIORNO muore e basta.',call:''},
+ {id:'pazzo',card:'Jolly',name:'Pazzo',team:'altro',seen:'buono',when:'never',act:'none',desc:'Convince gli altri a farlo uccidere: se viene linciato di GIORNO vince la partita. Il Veggente lo vede buono.',call:''},
+ {id:'duro',card:'3',name:'Duro',team:'villaggio',seen:'buono',when:'never',act:'none',desc:'Ha due vite di notte: al primo attacco dei lupi sopravvive, al secondo muore. Di giorno, se linciato, muore subito.',call:''},
+ {id:'criceto',card:'9',name:'Criceto',team:'villaggio',seen:'cattivo',when:'never',act:'none',desc:'Buono, ma il Veggente lo vede cattivo. Se muore di NOTTE si porta dietro un lupo: muoiono insieme.',call:''},
+ {id:'villager',card:'4 / 5',name:'Villager',team:'villaggio',seen:'buono',when:'never',act:'none',desc:'Nessun potere: ragiona, discute e vota.',call:''}
+];
+const SAMPLE=['Giulia','Marco','Sara','Luca','Elena','Paolo','Chiara','Davide','Anna','Fede','Pietro','Marta'].map((n,i)=>({id:'p'+i,name:n,role:['lupo','veggente','villager','lupo','amante','duro','guaritrice','amante','zombie','criceto','annibale','pazzo'][i],alive:true,tags:{}}));
+const fresh=(players,roles)=>({players,roles:roles||JSON.parse(JSON.stringify(DEF_ROLES)),night:1,phase:'notte',step:0,marks:{},votes:{},lastLynched:null,log:[],notes:'',sample:false,view:'tavolo',v:3});
+let S,hist=[];
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||(S.sample&&S.v!==3)){S=fresh(SAMPLE);S.sample=true}
+if(S.v===2){const z=S.roles.find(r=>r.id==='zombie');if(z){z.team='villaggio';z.desc=DEF_ROLES.find(r=>r.id==='zombie').desc}S.v=3}
+if(S.v!==3){const map={contadino:'villager',guardia:'guaritrice'},ids=DEF_ROLES.map(r=>r.id);S.players.forEach(p=>{p.role=map[p.role]||(ids.includes(p.role)?p.role:'villager');delete p.tags.copied});S.roles=JSON.parse(JSON.stringify(DEF_ROLES));S.v=3}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const role=id=>S.roles.find(r=>r.id===id)||{id,name:'—',team:'villaggio',when:'never',act:'none',desc:'',call:''};
+const P=id=>S.players.find(p=>p.id===id);
+const alive=()=>S.players.filter(p=>p.alive);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
+const log=t=>S.log.push({t,h:(S.phase==='giorno'?'Giorno ':'Notte ')+S.night});
+const isWolf=p=>p.role==='lupo'||p.tags.wolf;
+const isBad=p=>isWolf(p)||role(p.role).team==='lupi';
+const seenBad=p=>p.tags.wolf||role(p.role).seen==='cattivo';
+const pick=(arr,seed)=>{let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))|0;return arr[Math.abs(h)%arr.length]};
+
+/* ---------- personaggi cartoon (viewBox 0 0 100 100) ---------- */
+const O='stroke="#1d1030" stroke-width="3.5" stroke-linejoin="round"';
+const eyes=(c='#1d1030')=>`<ellipse cx="38" cy="54" rx="5" ry="6.5" fill="${c}"/><ellipse cx="62" cy="54" rx="5" ry="6.5" fill="${c}"/><circle cx="40" cy="51" r="2" fill="#fff"/><circle cx="64" cy="51" r="2" fill="#fff"/>`;
+const smile='<path d="M40 70Q50 79 60 70" fill="none" stroke="#1d1030" stroke-width="3.5" stroke-linecap="round"/>';
+const blush='<ellipse cx="29" cy="65" rx="6" ry="3.5" fill="#ff7f9a" opacity=".6"/><ellipse cx="71" cy="65" rx="6" ry="3.5" fill="#ff7f9a" opacity=".6"/>';
+const head=(skin,inner,top='')=>`<circle cx="50" cy="58" r="32" fill="${skin}" ${O}/>${inner}${top}`;
+const AV={
+ lupo:`<path d="M20 40L22 8L44 30ZM80 40L78 8L56 30Z" fill="#7d8597" ${O}/><path d="M25 32L24 16L37 28ZM75 32L76 16L63 28Z" fill="#ffb3c1"/>
+  <path d="M14 58Q14 24 50 24Q86 24 86 58Q86 90 50 92Q14 90 14 58Z" fill="#9aa3b5" ${O}/><path d="M32 66Q50 54 68 66Q68 88 50 88Q32 88 32 66Z" fill="#e8ecf2" ${O}/>
+  <path d="M30 42L44 48M70 42L56 48" stroke="#1d1030" stroke-width="4" stroke-linecap="round"/><ellipse cx="38" cy="54" rx="6" ry="5" fill="#ffd23c" ${O}/><ellipse cx="62" cy="54" rx="6" ry="5" fill="#ffd23c" ${O}/><path d="M38 50v8M62 50v8" stroke="#1d1030" stroke-width="2.5"/>
+  <ellipse cx="50" cy="66" rx="7" ry="5" fill="#1d1030"/><path d="M40 77Q50 83 60 77" fill="none" stroke="#1d1030" stroke-width="3"/><path d="M42 78l3 7 2-6M58 78l-3 7-2-6" fill="#fff" stroke="#1d1030" stroke-width="1.5"/>`,
+ contadino:head('#f6c89f',eyes()+smile+blush,`<ellipse cx="50" cy="34" rx="44" ry="10" fill="#f0c048" ${O}/><path d="M28 34Q30 8 50 8Q70 8 72 34Z" fill="#f7d36a" ${O}/><path d="M30 28h40" stroke="#c0392b" stroke-width="5"/><path d="M76 72l14-8" stroke="#7fbf3f" stroke-width="3" stroke-linecap="round"/>`),
+ veggente:`<path d="M10 96Q8 20 50 12Q92 20 90 96Z" fill="#7b3fc4" ${O}/>`+head('#f3cfb0',eyes('#4b1f8a')+smile+blush)+`<path d="M18 50Q22 22 50 22Q78 22 82 50Q66 34 50 34Q34 34 18 50Z" fill="#7b3fc4" ${O}/><path d="M50 36l6 6-6 6-6-6Z" fill="#4de0ff" ${O}/>`,
+ medium:head('#e9dcef','<path d="M33 54q5 4 10 0M57 54q5 4 10 0" fill="none" stroke="#1d1030" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="50" cy="72" rx="5" ry="4" fill="#1d1030"/>'+blush,`<path d="M16 50Q18 20 50 20Q82 20 84 50Q70 40 50 40Q30 40 16 50Z" fill="#d4324a" ${O}/>${[26,38,50,62,74].map((x,i)=>`<circle cx="${x}" cy="${44-(i%2)*2}" r="3.5" fill="#ffc93c" stroke="#1d1030" stroke-width="1.5"/>`).join('')}<path d="M84 26q8-10 12 2q-2 10-10 6" fill="#fff" ${O}/><circle cx="88" cy="26" r="1.5" fill="#1d1030"/>`),
+ guardia:head('#f4c7a0',eyes()+'<path d="M40 72h20" stroke="#1d1030" stroke-width="3.5" stroke-linecap="round"/>'+blush,`<path d="M16 56Q16 18 50 18Q84 18 84 56L76 56Q76 32 50 32Q24 32 24 56Z" fill="#aab4c4" ${O}/><path d="M46 30h8v34h-8z" fill="#aab4c4" ${O}/><path d="M50 18Q52 2 70 4Q62 10 60 18Z" fill="#e33b4e" ${O}/>`),
+ gufo:`<path d="M18 30L30 14L40 30ZM82 30L70 14L60 30Z" fill="#8a5a2b" ${O}/><ellipse cx="50" cy="58" rx="36" ry="36" fill="#a8743f" ${O}/><ellipse cx="50" cy="72" rx="20" ry="18" fill="#e9c99a"/>
+  <circle cx="35" cy="48" r="14" fill="#fff" stroke="#f08a24" stroke-width="5"/><circle cx="65" cy="48" r="14" fill="#fff" stroke="#f08a24" stroke-width="5"/><circle cx="37" cy="49" r="6" fill="#1d1030"/><circle cx="63" cy="49" r="6" fill="#1d1030"/><circle cx="39" cy="47" r="2" fill="#fff"/><circle cx="65" cy="47" r="2" fill="#fff"/>
+  <path d="M44 60h12l-6 10Z" fill="#ffb21e" ${O}/>`,
+ massone:head('#f2c19b',eyes()+'<path d="M34 70q8-6 16 0q8-6 16 0q-8 6-16 2q-8 4-16-2Z" fill="#5a3418"/>'+blush,`<path d="M10 30L50 16L90 30L50 44Z" fill="#2b2b3a" ${O}/><path d="M30 37v8q20 8 40 0v-8" fill="#2b2b3a" ${O}/><path d="M80 32v18" stroke="#ffc93c" stroke-width="3"/><circle cx="80" cy="52" r="4" fill="#ffc93c"/>`),
+ amante:head('#f8cbb0',['38','62'].map(x=>`<path d="M${x} 62q-9-7-9-12a4.5 4.5 0 0 1 9-2a4.5 4.5 0 0 1 9 2q0 5-9 12Z" fill="#ff3d6e" stroke="#1d1030" stroke-width="2"/>`).join('')+smile+blush,`<path d="M24 34Q36 14 56 22Q74 20 78 40Q64 28 50 32Q36 28 24 34Z" fill="#c2552a" ${O}/><path d="M78 16q-5-4-5-7a2.6 2.6 0 0 1 5-1a2.6 2.6 0 0 1 5 1q0 3-5 7Z" fill="#ff3d6e"/><path d="M90 30q-4-3-4-5a2 2 0 0 1 4-1a2 2 0 0 1 4 1q0 2-4 5Z" fill="#ff3d6e"/>`),
+ mitomane:head('#f5cba6','<path d="M20 48Q30 40 46 48Q50 52 54 48Q70 40 80 48Q78 60 66 60Q56 60 50 54Q44 60 34 60Q22 60 20 48Z" fill="#9a3fe0" '+O+'/><circle cx="36" cy="52" r="4" fill="#1d1030"/><circle cx="64" cy="52" r="4" fill="#1d1030"/><path d="M36 70Q50 84 66 68" fill="#fff" '+O+'/>',`<path d="M24 36Q34 20 50 22Q68 20 76 36Q60 30 50 34Q40 30 24 36Z" fill="#3a2a1a" ${O}/>`),
+ indemoniato:`<path d="M24 36L16 10L36 28ZM76 36L84 10L64 28Z" fill="#ffe0b0" ${O}/>`+head('#ff8a76','<path d="M30 46l14 6M70 46l-14 6" stroke="#1d1030" stroke-width="4" stroke-linecap="round"/><ellipse cx="38" cy="57" rx="4.5" ry="5" fill="#ffe14d" stroke="#1d1030" stroke-width="2.5"/><ellipse cx="62" cy="57" rx="4.5" ry="5" fill="#ffe14d" stroke="#1d1030" stroke-width="2.5"/><path d="M34 70Q50 86 66 70Q50 76 34 70Z" fill="#1d1030"/><path d="M42 73l2 5 2-4M56 73l-2 5-2-4" fill="#fff"/>'),
+ criceto:`<circle cx="22" cy="30" r="12" fill="#e89b3c" ${O}/><circle cx="78" cy="30" r="12" fill="#e89b3c" ${O}/><circle cx="22" cy="30" r="6" fill="#ffb3c1"/><circle cx="78" cy="30" r="6" fill="#ffb3c1"/>
+  <ellipse cx="50" cy="60" rx="38" ry="34" fill="#f0a64a" ${O}/><ellipse cx="50" cy="68" rx="30" ry="22" fill="#fff1dc"/><ellipse cx="22" cy="70" rx="12" ry="10" fill="#fff1dc" ${O}/><ellipse cx="78" cy="70" rx="12" ry="10" fill="#fff1dc" ${O}/>
+  ${eyes()}<ellipse cx="50" cy="64" rx="4" ry="3" fill="#ff6f91"/><path d="M50 67v4M44 72q6 4 12 0" fill="none" stroke="#1d1030" stroke-width="2.5"/><rect x="46" y="72" width="8" height="7" rx="1.5" fill="#fff" stroke="#1d1030" stroke-width="2"/><path d="M50 72v7" stroke="#1d1030" stroke-width="1.5"/>`,
+ duro:head('#d9a074','<path d="M22 48h56v10q-6 6-14 4l-6-6h-4l-6 6q-8 2-14-4Z" fill="#111" '+O+'/><path d="M28 51h10" stroke="#fff" stroke-width="2.5"/><path d="M42 74h18" stroke="#1d1030" stroke-width="4" stroke-linecap="round"/>'+[34,40,46,54,60,66].map(x=>`<circle cx="${x}" cy="82" r="1.3" fill="#5a3418"/>`).join(''),`<path d="M18 46Q18 22 50 22Q82 22 82 46Z" fill="#e33b4e" ${O}/><path d="M82 40l12-6-4 12Z" fill="#e33b4e" ${O}/>${[34,50,66].map(x=>`<circle cx="${x}" cy="34" r="2.5" fill="#fff"/>`).join('')}`),
+ zombie:head('#94c97a','<circle cx="37" cy="54" r="8" fill="#fff" stroke="#1d1030" stroke-width="2.5"/><circle cx="38" cy="55" r="3" fill="#1d1030"/><path d="M56 54h12" stroke="#1d1030" stroke-width="4" stroke-linecap="round"/><path d="M38 74Q50 68 64 76" fill="none" stroke="#1d1030" stroke-width="3.5"/><path d="M57 72l3 8 4-6" fill="#ff7f9a" stroke="#1d1030" stroke-width="2"/><path d="M60 32l14 14" stroke="#4d7a3a" stroke-width="2.5"/>'+[0,1,2].map(i=>`<path d="M${62+i*4} ${38+i*4}l6-4" stroke="#4d7a3a" stroke-width="2"/>`).join(''),`<path d="M24 36Q30 20 40 30Q46 16 54 28Q62 18 70 30Q78 24 76 38" fill="none" stroke="#3a2a1a" stroke-width="5" stroke-linecap="round"/>`)
+};
+AV.villager=AV.contadino;
+AV.guaritrice=`<path d="M14 72Q8 28 50 26Q92 28 86 72Q80 50 50 46Q20 50 14 72Z" fill="#ff8fb8" ${O}/>`+head('#f8cfb4',eyes()+'<path d="M31 47l-5-4M35 45l-3-5M69 47l5-4M65 45l3-5" stroke="#1d1030" stroke-width="2.5" stroke-linecap="round"/><path d="M41 70Q50 79 59 70Q50 73 41 70Z" fill="#e0183f" stroke="#1d1030" stroke-width="2"/>'+blush,`<path d="M26 36L30 12H70L74 36Q50 30 26 36Z" fill="#fff" ${O}/><path d="M46 15h8v5h5v7h-5v5h-8v-5h-5v-7h5Z" fill="#e33b4e"/>`);
+AV.annibale=head('#eac09a','<path d="M30 49l13 4M70 49l-13 4" stroke="#1d1030" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="58" r="4" fill="#1d1030"/><circle cx="62" cy="58" r="4" fill="#1d1030"/><path d="M36 69Q50 82 64 69Z" fill="#fff" '+O+'/><path d="M60 72q4 5 9 3" stroke="#e33b4e" stroke-width="3" fill="none" stroke-linecap="round"/>',`<path d="M22 36Q30 20 50 22Q70 20 78 36Q64 30 50 32Q36 30 22 36Z" fill="#2b1a10" ${O}/><path d="M28 24L30 6L41 16L50 3L59 16L70 6L72 24Z" fill="#ffc93c" ${O}/><circle cx="50" cy="17" r="3" fill="#e33b4e"/><g transform="rotate(-25 84 44)"><rect x="74" y="41" width="20" height="6" rx="3" fill="#fff" stroke="#1d1030" stroke-width="2"/><circle cx="74" cy="40" r="4" fill="#fff" stroke="#1d1030" stroke-width="2"/><circle cx="74" cy="48" r="4" fill="#fff" stroke="#1d1030" stroke-width="2"/><circle cx="94" cy="40" r="4" fill="#fff" stroke="#1d1030" stroke-width="2"/><circle cx="94" cy="48" r="4" fill="#fff" stroke="#1d1030" stroke-width="2"/></g><path d="M36 87L50 99L64 87Z" fill="#fff" ${O}/>`);
+AV.pazzo=head('#f6cfae','<circle cx="37" cy="54" r="9" fill="#fff" stroke="#1d1030" stroke-width="2.5"/><circle cx="39" cy="57" r="3.5" fill="#1d1030"/><circle cx="63" cy="55" r="5" fill="#fff" stroke="#1d1030" stroke-width="2.5"/><circle cx="62" cy="53" r="2.5" fill="#1d1030"/><path d="M32 68Q50 90 70 66Q50 74 32 68Z" fill="#1d1030"/><path d="M48 76q6 8 12 0" fill="#ff6f91"/>'+blush,`<path d="M22 44Q8 14 2 22Q18 2 40 32Z" fill="#9a3fe0" ${O}/><path d="M78 44Q92 14 98 22Q82 2 60 32Z" fill="#ffc93c" ${O}/><path d="M36 34Q40 2 50 2Q60 2 64 34Z" fill="#e33b4e" ${O}/><circle cx="4" cy="22" r="5" fill="#ffc93c" ${O}/><circle cx="96" cy="22" r="5" fill="#9a3fe0" ${O}/><circle cx="50" cy="5" r="5" fill="#4fd08a" ${O}/><path d="M20 38Q50 24 80 38L78 46Q50 34 22 46Z" fill="#fff" ${O}/>`);
+const genAv=r=>head({lupi:'#ffb3b8',altro:'#e0c4ff'}[r.team]||'#bcd6ff',eyes()+smile+blush,`<circle cx="50" cy="26" r="13" fill="#1d1030"/><text x="50" y="32" text-anchor="middle" style="font:900 17px Nunito;fill:#ffc93c">${esc(r.name[0]||'?')}</text>`);
+const avIn=(rid,p)=>{const r=role(rid);let s=AV[rid]||genAv(r);
+  if(p){if(p.tags.wolf&&rid!=='lupo')s+=`<g transform="translate(62 0) scale(.42)">${AV.lupo}</g>`;
+    if(p.tags.wounded)s+=`<path d="M58 36l20 10M62 48l12-14" stroke="#fff1dc" stroke-width="7" stroke-linecap="round"/><path d="M58 36l20 10M62 48l12-14" fill="none" stroke="#1d1030" stroke-width="1"/>`;
+    if(p.tags.lover&&rid!=='amante')s+=`<path d="M86 22q-7-5-7-9a3.5 3.5 0 0 1 7-1.5a3.5 3.5 0 0 1 7 1.5q0 4-7 9Z" fill="#ff3d6e" stroke="#1d1030" stroke-width="2"/>`}
+  return s};
+const av=(rid,p,cls='')=>`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">${avIn(rid,p)}</svg>`;
+const tomb=`<path d="M22 96V44Q22 14 50 14Q78 14 78 44V96Z" fill="#8f8aa3" ${O}/><path d="M30 92V46Q30 24 50 24" fill="none" stroke="#b7b2c9" stroke-width="4"/><text x="50" y="60" text-anchor="middle" style="font:400 22px 'Luckiest Guy';fill:#3b3550">RIP</text><path d="M10 96h80" stroke="#4a8a3a" stroke-width="7" stroke-linecap="round"/>`;
+const avP=(p,cls)=>p.alive?av(p.role,p,cls):`<svg viewBox="0 0 100 100" class="${cls||''}">${tomb}</svg>`;
+
+/* ---------- scena di sfondo ---------- */
+(()=>{let st='';for(let i=0;i<70;i++){const x=(i*137.5)%1000,y=(i*71)%520;st+=`<circle class="star ${i%3?'':'blink'}" style="animation-delay:${i%7*.4}s" cx="${x}" cy="${y}" r="${1+i%3*.7}"/>`}
+ let hs='';[[40,640,90],[170,660,70],[300,630,100],[640,650,80],[760,630,95],[890,655,75]].forEach(([x,y,w])=>{hs+=`<rect class="house" x="${x}" y="${y}" width="${w}" height="120"/><path class="roof" d="M${x-10} ${y}L${x+w/2} ${y-45}L${x+w+10} ${y}Z"/><rect class="win" x="${x+w/2-11}" y="${y+25}" width="22" height="26" rx="3"/>`});
+ $('scene').innerHTML=`<svg viewBox="0 0 1000 800" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop class="sky1" offset="0"/><stop class="sky2" offset="1"/></linearGradient></defs>
+ <rect width="1000" height="800" fill="url(#sk)"/>${st}
+ <g class="orb moon"><circle cx="800" cy="140" r="70" fill="#fff3c9"/><circle cx="780" cy="125" r="12" fill="#e9d9a6"/><circle cx="825" cy="165" r="17" fill="#e9d9a6"/><circle cx="800" cy="140" r="110" fill="#fff3c9" opacity=".08"/></g>
+ <g class="orb sun"><circle cx="800" cy="140" r="110" fill="#ffe36b" opacity=".35"/><circle cx="800" cy="140" r="72" fill="#ffd23c"/></g>
+ <g class="cloud"><ellipse cx="200" cy="160" rx="80" ry="28"/><ellipse cx="240" cy="140" rx="50" ry="34"/><ellipse cx="520" cy="230" rx="70" ry="22"/><ellipse cx="555" cy="214" rx="40" ry="26"/></g>
+ <path class="hill1" d="M0 640Q250 540 500 620T1000 600V800H0Z"/>${hs}<path class="hill2" d="M0 720Q300 670 600 720T1000 700V800H0Z"/></svg>`})();
+
+/* ---------- effetti ---------- */
+const fx=(html,cls,ms)=>{const f=$('fx');f.className='on '+cls;f.innerHTML=html;if(ms)setTimeout(()=>{if(f.classList.contains(cls))f.className=''},ms)};
+const moonSvg='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fff3c9"/><circle cx="38" cy="40" r="7" fill="#e9d9a6"/><circle cx="62" cy="62" r="10" fill="#e9d9a6"/></svg>';
+const sunSvg='<svg viewBox="0 0 100 100"><g stroke="#ffb21e" stroke-width="7" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a} 50 50)" d="M50 4v12"/>`).join('')+'</g><circle cx="50" cy="50" r="26" fill="#ffd23c"/></svg>';
+function victory(w,rid){
+  const cols=['#ffc93c','#ff4d5e','#5aa8ff','#4fd08a','#c48bff'];let cf='';
+  for(let i=0;i<50;i++)cf+=`<i class="cf" style="left:${i*2}%;background:${cols[i%5]};animation-duration:${2+i%5*.6}s;animation-delay:${(i%10)*.2}s"></i>`;
+  fx(`${cf}<svg class="hv" viewBox="0 0 100 100">${AV[rid]}</svg><div class="t">${esc(w)}</div><button class="p" id="vk" style="margin-top:20px">Continua</button>`,'vic');
+  $('vk').onclick=()=>{$('fx').className=''};
+}
+
+/* ---------- sheet ---------- */
+const sheet=(html,bind)=>{$('sheetIn').innerHTML=html;$('sheet').classList.add('on');bind&&bind($('sheetIn'))};
+const close=()=>$('sheet').classList.remove('on');
+$('sheet').onclick=e=>{if(e.target.id==='sheet')close()};
+const ask=(msg,ok,cb,cls='p')=>sheet(`<h3>${msg}</h3><div class="row" style="margin-top:16px"><button class="g" data-x>Annulla</button><button class="${cls}" data-ok>${ok}</button></div>`,el=>{el.querySelector('[data-x]').onclick=close;el.querySelector('[data-ok]').onclick=()=>{close();cb()}});
+
+/* ---------- header + vittoria ---------- */
+function header(){
+  const a=alive(),bad=a.filter(isBad).length,wolves=a.filter(isWolf).length;
+  document.body.classList.toggle('day',S.phase==='giorno');
+  $('hd').textContent=S.phase==='giorno'?'Giorno '+S.night:'Notte '+S.night;
+  $('cnt').innerHTML=`<span class="badge" title="Cattivi">${av('lupo')}${bad}</span><span class="badge" title="Buoni e Pazzo">${av('villager')}${a.length-bad}</span>`;
+  let w='',rid='';
+  if(S.players.length>=3&&!S.sample){
+    if(S.pazzoWin){w='Vince il Pazzo! Si è fatto linciare.';rid='pazzo'}
+    else if(!wolves){w='Vincono i Buoni!';rid='villager'}
+    else if(bad>=a.length-bad){w='Vincono i Cattivi!';rid='lupo'}
+  }
+  if(w&&S.winSeen!==w){S.winSeen=w;victory(w,rid)}
+  if(!w)S.winSeen='';
+}
+
+/* ---------- tavolo ---------- */
+function table(){
+  const ps=S.players,n=ps.length,R=n>12?168:158,sz=n>14?48:n>10?56:64;
+  let h=`<defs><radialGradient id="wood"><stop offset=".6" stop-color="#b9783c"/><stop offset="1" stop-color="#7d4a1f"/></radialGradient></defs>
+  <ellipse cx="200" cy="212" rx="128" ry="128" fill="#0005"/><circle cx="200" cy="200" r="128" fill="url(#wood)" stroke="#4d2c10" stroke-width="6"/>
+  <circle cx="200" cy="200" r="104" fill="none" stroke="#5e3512" stroke-width="2" stroke-dasharray="6 8"/>
+  <g transform="translate(150 132)">${S.phase==='giorno'?sunSvg.replace('<svg','<svg width="100" height="100"'):moonSvg.replace('<svg','<svg width="100" height="100"')}</g>
+  <text x="200" y="268" text-anchor="middle" style="font:400 22px 'Luckiest Guy';fill:#fff7ea;paint-order:stroke;stroke:#4d2c10;stroke-width:5">${S.phase==='giorno'?'Giorno':'Notte'} ${S.night}</text>`;
+  const t=S.marks.lupo,pr=S.marks.guaritrice;
+  ps.forEach((p,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/n,x=200+R*Math.cos(a),y=200+R*Math.sin(a),r=role(p.role);
+    const tc=!p.alive?'#4a4560':r.team==='lupi'||p.tags.wolf?'#c2283b':r.team==='altro'?'#8a4fd0':'#3f7fe0';
+    const ring=S.phase==='notte'&&p.alive&&t===p.id?'#ff4d5e':S.phase==='notte'&&p.alive&&pr===p.id?'#4fd08a':'#fff7ea';
+    h+=`<g class="tok" data-p="${p.id}"><g class="tk"><circle cx="${x}" cy="${y}" r="${sz/2+3}" fill="${tc}" stroke="${ring}" stroke-width="${ring==='#fff7ea'?3:6}"/>
+    <svg x="${x-sz/2+2}" y="${y-sz/2+2}" width="${sz-4}" height="${sz-4}" viewBox="0 0 100 100">${p.alive?avIn(p.role,p):tomb}</svg></g>
+    <text x="${x}" y="${y+sz/2+(y>200?20:-sz-10)}" text-anchor="middle" style="font:900 14px Nunito;fill:#fff7ea;paint-order:stroke;stroke:#1d1030;stroke-width:4">${esc(p.name.slice(0,11))}</text></g>`;
+  });
+  if(!n)h+=`<text x="200" y="372" text-anchor="middle" style="font:800 16px Nunito;fill:#fff7ea">Aggiungi i giocatori qui sotto</text>`;
+  $('table').innerHTML=h;
+}
+function tagsOf(p){
+  let t='';
+  if(!p.alive)t+=`<span class="tag k">${esc(p.death||'Morto')}</span>`;
+  if(p.tags.wolf)t+=`<span class="tag k">Diventato Lupo</span>`;
+  if(p.tags.wounded)t+=`<span class="tag w">Duro ferito</span>`;
+  if(p.tags.lover)t+=`<span class="tag b">Amante di ${esc(P(p.tags.lover)?.name)}</span>`;
+  if(p.tags.copied)t+=`<span class="tag b">Ha copiato: ${esc(role(p.tags.copied).name)}</span>`;
+  if(S.marks.gufo===p.id&&p.alive)t+=`<span class="tag w">Al ballottaggio (Gufo)</span>`;
+  return t;
+}
+function plist(){
+  const opts=S.roles.map(r=>`<option value="${r.id}">${r.card?esc(r.card)+' · ':''}${esc(r.name)}</option>`).join('');
+  $('plist').innerHTML=S.players.map(p=>`<div class="pl ${p.alive?'':'dead'}"><span data-open="${p.id}" style="cursor:pointer">${avP(p,'av')}</span><div><span class="pname" data-open="${p.id}">${esc(p.name)}</span><div class="tags">${tagsOf(p)}</div></div>
+   <select class="rs" data-role="${p.id}" aria-label="Ruolo di ${esc(p.name)}">${opts.replace(`value="${p.role}"`,`value="${p.role}" selected`)}</select>
+   <button class="g no" data-open="${p.id}" aria-label="Dettagli">⋯</button></div>`).join('')||'<p class="muted">Ancora nessuno al tavolo.</p>';
+  const c={};S.players.forEach(p=>c[p.role]=(c[p.role]||0)+1);
+  $('comp').innerHTML=Object.entries(c).map(([k,v])=>`<span class="tag team-${role(k).team}" style="font-size:14px">${v} × ${esc(role(k).name)}</span>`).join('')+(S.players.length?`<span class="tag" style="font-size:14px">Totale ${S.players.length}</span>`:'');
+}
+function openPlayer(id){
+  const p=P(id),r=role(p.role),i=S.players.indexOf(p);
+  const others=S.players.filter(q=>q.id!==id).map(q=>`<option value="${q.id}" ${p.tags.lover===q.id?'selected':''}>${esc(q.name)}</option>`).join('');
+  sheet(`<div class="hero">${avP(p)}<div><h3>${esc(p.name)}</h3><p class="team-${r.team}" style="margin:4px 0;font-weight:900">${esc(r.name)} · ${TEAMS[r.team]}</p></div></div><p class="muted">${esc(r.desc)}</p>
+  <label class="muted">Nome</label><input id="pn" value="${esc(p.name)}">
+  ${p.role==='amante'?`<label class="muted">Collegato all'amante</label><select id="pl"><option value="">—</option>${others}</select>`:''}
+  <label class="muted">Note</label><textarea id="pnote">${esc(p.note||'')}</textarea>
+  <div class="row" style="margin-top:10px">${p.alive?`<button class="r" id="pk">Segna morto</button>`:`<button class="p" id="pk">Resuscita</button>`}
+  ${p.role==='duro'?`<button id="pw">${p.tags.wounded?'Togli ferita':'Segna ferito'}</button>`:''}
+  ${p.role!=='lupo'?`<button id="pwf">${p.tags.wolf?'Non è più lupo':'È diventato lupo'}</button>`:''}</div>
+  <div class="row" style="margin-top:8px"><button class="g" id="up" ${i?'':'disabled'}>Sposta su</button><button class="g" id="dn" ${i<S.players.length-1?'':'disabled'}>Sposta giù</button><button class="g" id="del">Elimina</button></div>
+  <button class="p" id="ok" style="width:100%;margin-top:10px">Fatto</button>`,()=>{
+    const keep=()=>{p.name=$('pn').value.trim()||p.name;p.note=$('pnote').value;if($('pl')){const o=p.tags.lover;if(o&&P(o))delete P(o).tags.lover;p.tags.lover=$('pl').value||undefined;if(p.tags.lover)P(p.tags.lover).tags.lover=p.id}};
+    const act=f=>()=>{snap();keep();f();close();render()};
+    $('ok').onclick=act(()=>{});
+    $('pk').onclick=act(()=>{p.alive=!p.alive;p.death=p.alive?'':'Eliminato dal narratore';log(`${p.name} ${p.alive?'torna in vita':'segnato morto'} (manuale)`)});
+    if($('pw'))$('pw').onclick=act(()=>p.tags.wounded=!p.tags.wounded);
+    if($('pwf'))$('pwf').onclick=act(()=>{p.tags.wolf=!p.tags.wolf;if(p.tags.wolf)log(`${p.name} diventa Lupo`)});
+    $('up').onclick=act(()=>{S.players.splice(i,1);S.players.splice(i-1,0,p)});
+    $('dn').onclick=act(()=>{S.players.splice(i,1);S.players.splice(i+1,0,p)});
+    $('del').onclick=act(()=>{S.players.splice(i,1)});
+  });
+}
+$('addP').onclick=()=>{const n=$('newName').value.trim();if(!n)return;snap();S.players.push({id:'p'+Date.now(),name:n,role:'villager',alive:true,tags:{}});$('newName').value='';render();$('newName').focus()};
+$('newName').onkeydown=e=>{if(e.key==='Enter')$('addP').click()};
+$('plist').onchange=e=>{const id=e.target.dataset.role;if(id){snap();P(id).role=e.target.value;S.sample=false;render()}};
+$('plist').onclick=e=>{const id=e.target.closest('[data-open]')?.dataset.open;if(id)openPlayer(id)};
+$('table').onclick=e=>{const g=e.target.closest('[data-p]');if(g)openPlayer(g.dataset.p)};
+$('newGame').onclick=()=>ask('Cancellare tutto e iniziare una nuova partita?','Nuova partita',()=>{snap();S=fresh([],S.roles);render()},'r');
+$('sameGame').onclick=()=>ask('Nuova partita con gli stessi giocatori? I ruoli tornano a Villager.','Rigioca',()=>{snap();S=fresh(S.players.map(p=>({id:p.id,name:p.name,role:'villager',alive:true,tags:{}})),S.roles);render()});
+
+/* ---------- notte ---------- */
+const Q={
+ die:['{n} è stato trovato sbranato. Nessuno l\'ha visto arrivare.','Addio {n}: i lupi hanno gradito molto la sua compagnia… a cena.','{n} è uscito a prendere il latte. Non è più tornato.','Del povero {n} sono rimaste solo le ciabatte.'],
+ lover:['{n} non ha retto al dolore per {m}. Che tragedia!','Il cuore di {n} si è spezzato insieme a quello di {m}.'],
+ crice:['Il Criceto {m} non se n\'è andato da solo: si è portato dietro il lupo {n}!','Morso fatale: il Criceto {m} ha trascinato {n} nella tomba.'],
+ saved:['La Guaritrice ha fatto gli straordinari: {n} è salvo!','{n} si sveglia con un cerotto e nessun ricordo della notte.'],
+ ann:['L\'Annibale ha deciso che {n} non era ancora cotto al punto giusto: salvo!','{n} è stato salvato all\'ultimo dall\'Annibale. Meglio non chiedere come.'],
+ duro:['{n} ha preso un morso e ha detto: «Tutto qui?»','{n} ha perso una vita, ma non la grinta.'],
+ zombie:['{n} si è rialzato… e ha una gran fame. Ora è un lupo!'],
+ calm:['Notte tranquilla. Troppo tranquilla…','Il villaggio si sveglia al completo. Sospetto, no?']
+};
+const q=(k,n,m='')=>pick(Q[k],k+n+S.night).replace('{n}',n).replace('{m}',m);
+function nightSteps(){
+  const st=S.roles.filter(r=>r.when!=='never'&&(r.when==='always'||(r.when==='first'&&S.night===1)||(r.when==='second'&&S.night>1)))
+    .map(r=>({r,who:S.players.filter(p=>p.role===r.id||(r.id==='lupo'&&p.tags.wolf))}))
+    .filter(s=>s.who.length);
+  st.push({dawn:true});return st;
+}
+function dawnPlan(useAnn=true){
+  const out=[],notes=[],ann=useAnn&&!S.annUsed?S.marks.annibale:null,has=p=>out.some(o=>o.p===p);
+  const kill=(p,why,txt)=>{
+    if(!p||!p.alive||has(p))return;
+    if(ann&&p.id===ann){notes.push({p,txt:q('ann',p.name),kind:'ann'});return}
+    out.push({p,why,txt,type:'die'});
+    const l=P(p.tags.lover);if(l)kill(l,`morto di dolore per ${p.name}`,q('lover',l.name,p.name));
+    if(p.role==='criceto'){
+      const ws=alive().filter(w=>isWolf(w)&&!has(w)),w=ws.find(x=>x.id===S.marks.crWolf)||ws[0];
+      if(w){kill(w,`portato via dal Criceto ${p.name}`,q('crice',w.name,p.name));const it=out.find(o=>o.p===w);if(it)it.pick=ws}
+    }
+  };
+  const t=P(S.marks.lupo);
+  if(t&&t.alive){
+    if(t.id===S.marks.guaritrice)notes.push({p:t,txt:q('saved',t.name)});
+    else if(t.role==='duro'&&!t.tags.wounded)out.push({p:t,type:'wound',txt:q('duro',t.name)});
+    else if(t.role==='zombie'&&!t.tags.wolf)out.push({p:t,type:'zombie',txt:q('zombie',t.name)});
+    else kill(t,'sbranato dai lupi',q('die',t.name));
+  }
+  return {out,notes};
+}
+function night(){
+  const st=nightSteps();S.step=Math.min(S.step,st.length-1);
+  $('nTitle').textContent='Notte '+S.night;
+  $('steps').innerHTML=st.map((s,i)=>`<button data-s="${i}" class="${i===S.step?'on':''} ${!s.dawn&&S.marks[s.r.id]?'done':''}">${s.dawn?sunSvg:av(s.r.id)}${s.dawn?'Alba':esc(s.r.name)}</button>`).join('');
+  const s=st[S.step];let h='';
+  if(s.dawn){
+    const {out,notes}=dawnPlan(),d=new Date();
+    h=`<div class="paper"><div class="mast">La Gazzetta del Villaggio</div><div class="ed"><span>Edizione del mattino</span><span>Dopo la notte ${S.night}</span></div>
+    ${out.map((o,i)=>`<div class="news">${o.type==='die'?`<svg viewBox="0 0 100 100">${tomb}</svg>`:av(o.p.role,o.p)}<span style="flex:1"><b>${esc(o.txt)}</b><small>${o.type==='die'?'Muore: '+esc(o.why):o.type==='wound'?'Sopravvive, ora è ferito':'Non muore: diventa Lupo'}</small>${o.pick&&o.pick.length>1?`<select data-cw style="margin-top:6px;background:#fff;color:#2b2118;border-color:#2b2118">${o.pick.map(w=>`<option value="${w.id}" ${w===o.p?'selected':''}>Porta via: ${esc(w.name)}</option>`).join('')}</select>`:''}</span><input type="checkbox" data-d="${i}" checked aria-label="Applica"></div>`).join('')}
+    ${notes.map(n=>`<div class="news">${av(n.p.role,n.p)}<span><b>${esc(n.txt)}</b><small>Nessun danno</small></span></div>`).join('')}
+    ${!out.length&&!notes.length?`<div class="news">${moonSvg}<span><b>${esc(pick(Q.calm,'c'+S.night))}</b><small>Nessuno muore stanotte</small></span></div>`:''}
+    </div><button id="dawnGo" hidden></button>`;
+  }else{
+    const r=s.r,me=s.who.map(p=>`<span style="${p.alive?'':'text-decoration:line-through;opacity:.6'}">${esc(p.name)}</span>`).join(', ');
+    const allDead=s.who.every(p=>!p.alive);
+    h=`<div class="hero">${av(r.id)}<div>${r.card?`<span class="pcs">${esc(r.card)}</span>`:''}<h3 class="team-${r.team}" style="font-size:24px">${esc(r.name)}</h3><p class="muted" style="margin:4px 0 0">${me}</p></div></div>
+    <div class="bubble">${esc(r.call||'Svegliati…')}</div>
+    ${allDead?`<div class="warn">Tutti morti: chiamali comunque.</div>`:''}`;
+    if(['kill','protect','see','mark','copy'].includes(r.act)){
+      const tg=S.players.filter(p=>p.alive);
+      h+=`<div class="chips">${tg.map(p=>`<button class="chip ${r.act} ${S.marks[r.id]===p.id?'sel':''}" data-t="${p.id}">${av(p.role,p)}${esc(p.name)}</button>`).join('')}</div>`;
+      const t=P(S.marks[r.id]);
+      if(t&&r.act==='see'){const w=seenBad(t);h+=`<div class="res ${w?'l':'v'}">${thumb(!w)} ${esc(t.name)} è ${w?'CATTIVO':'BUONO'}</div>`}
+      if(t&&r.act==='copy'){const tr=role(t.role);h+=`<div class="res v">${esc(t.name)} è ${esc(tr.name)}<br><small>${tr.id==='lupo'?'Il Mitomane diventa LUPO: chiamalo coi lupi':tr.id==='veggente'?'Il Mitomane diventa VEGGENTE':'Il Mitomane resta Contadino'}</small></div>`}
+    }
+    if(r.act==='heal1'){
+      if(S.annUsed)h+=`<div class="warn">Salvataggio già usato: chiamalo comunque.</div>`;
+      else{const dy=dawnPlan(false).out.filter(o=>o.type==='die').map(o=>o.p);
+        h+=dy.length?`<p style="margin:4px 0 6px;font-weight:900">Sta morendo… lo salva?</p><div class="chips">${dy.map(p=>`<button class="chip protect ${S.marks[r.id]===p.id?'sel':''}" data-t="${p.id}">${av(p.role,p)}${esc(p.name)}</button>`).join('')}</div>`
+          :`<div class="warn">Non muore nessuno stanotte.</div>`}
+    }
+    if(r.act==='medium'){const l=P(S.lastLynched);h+=l?`<div class="res ${isWolf(l)?'l':'v'}">Ultimo linciato: ${esc(l.name)}<br><small>${isWolf(l)?'Era un LUPO':'NON era un lupo'}</small></div>`:`<div class="warn">Nessun linciato finora.</div>`}
+    if(r.act==='meet'&&r.id==='amante'){const am=s.who;h+=am.length===2?`<button id="link" class="${am[0].tags.lover===am[1].id?'g':'p'}" style="width:100%;margin-top:8px">${am[0].tags.lover===am[1].id?'Amanti collegati: ':'Collega gli amanti: '}${esc(am[0].name)} + ${esc(am[1].name)}</button>`:`<div class="warn">Servono esattamente 2 carte Amante (ora ${am.length}).</div>`}
+  }
+  if(!s.dawn&&s.r.desc)h+=`<details class="rules"><summary>Regole</summary><p>${esc(s.r.desc)}</p></details>`;
+  $('stepCard').innerHTML=h;
+  $('steps').querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'});
+  $('prevS').disabled=!S.step;$('nextS').textContent=s.dawn?'Sorge il sole!':'Avanti';
+}
+$('stepCard').onchange=e=>{if(e.target.dataset.cw!=null){S.marks.crWolf=e.target.value;render()}};
+const thumb=up=>`<svg viewBox="0 0 24 24" width="30" height="30" style="vertical-align:-6px;${up?'':'transform:scaleY(-1)'}"><path d="M2 10h4v12H2zM8 21h9a2 2 0 0 0 2-1.6l1.6-7A2 2 0 0 0 18.6 10H14l1-5a2 2 0 0 0-3.6-1.4L8 9.5z" fill="#fff"/></svg>`;
+$('steps').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.step=+b.dataset.s;render()}};
+$('prevS').onclick=()=>{S.step=Math.max(0,S.step-1);render()};
+$('nextS').onclick=()=>{if(nightSteps()[S.step]?.dawn){$('dawnGo')?.click();return}S.step++;render();scrollTo(0,0)};
+$('stepCard').onclick=e=>{
+  const st=nightSteps(),s=st[S.step],b=e.target.closest('button');
+  if(b?.dataset.t){snap();const r=s.r.id;S.marks[r]=S.marks[r]===b.dataset.t?undefined:b.dataset.t;
+    if(s.r.act==='copy'&&S.marks[r]){const t=role(P(S.marks[r]).role).id;s.who.forEach(m=>m.tags.copied=['lupo','veggente'].includes(t)?t:undefined)}
+    render()}
+  if(b?.id==='link'){snap();const[a,c]=s.who;a.tags.lover=c.id;c.tags.lover=a.id;log(`Amanti: ${a.name} e ${c.name}`);render()}
+  if(b?.id==='dawnGo'){snap();const {out}=dawnPlan(),off=[...document.querySelectorAll('[data-d]')].filter(c=>!c.checked).map(c=>+c.dataset.d);
+    const t=P(S.marks.lupo),v=P(S.marks.veggente);
+    if(t)log(`Lupi su ${t.name}`);
+    if(v)log(`Veggente guarda ${v.name}: ${seenBad(v)?'cattivo':'buono'}`);
+    const pl=dawnPlan();if(pl.notes.some(n=>n.kind==='ann')&&!off.length){S.annUsed=true;log(`L'Annibale usa il suo salvataggio su ${P(S.marks.annibale).name}`)}
+    if(S.marks.guaritrice)log(`Guaritrice su ${P(S.marks.guaritrice)?.name}`);
+    out.forEach((o,i)=>{if(off.includes(i))return;const p=o.p;
+      if(o.type==='die'){p.alive=false;p.death=`Notte ${S.night}: ${o.why}`;log(`<i>${p.name}</i> muore (${o.why})`)}
+      if(o.type==='wound'){p.tags.wounded=true;log(`${p.name} (Duro) ferito, sopravvive`)}
+      if(o.type==='zombie'){p.tags.wolf=true;log(`${p.name} (Zombie) diventa Lupo`)}});
+    if(!out.length)log('Nessun morto');
+    S.phase='giorno';S.votes={};S.view='giorno';
+    fx(sunSvg+'<div class="t">Sorge il sole!</div>','tr',1600);render();scrollTo(0,0)}
+};
+
+/* ---------- giorno ---------- */
+function day(){
+  $('dTitle').textContent='Giorno '+S.night;
+  const a=alive(),max=Math.max(0,...a.map(p=>S.votes[p.id]||0));
+  $('votes').innerHTML=a.map(p=>{const v=S.votes[p.id]||0;return`<div class="vote"><button class="who ${v&&v===max?'top':''}" data-l="${p.id}">${av(p.role,p)}<span>${esc(p.name)}${S.marks.gufo===p.id?' <span class="tag w">Gufo</span>':''}</span></button><button data-vm="${p.id}">−</button><span class="n">${v}</span><button data-vp="${p.id}">+</button></div>`}).join('')
+   +(S.phase!=='giorno'?'<div class="warn">Ora è notte: completa l\'Alba per passare al giorno.</div>':'');
+}
+$('votes').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+  if(d.vp){S.votes[d.vp]=(S.votes[d.vp]||0)+1;render()}
+  if(d.vm){S.votes[d.vm]=Math.max(0,(S.votes[d.vm]||0)-1);render()}
+  if(d.l){const p=P(d.l),r=role(p.role);
+    const note=p.role==='pazzo'?'È il PAZZO: se lo linciate vince la partita!':p.role==='duro'?'È il Duro: di giorno muore subito.':p.role==='zombie'&&!p.tags.wolf?'È lo Zombie: di giorno muore e basta.':p.role==='criceto'?'È il Criceto: di giorno muore da solo.':p.tags.lover?'È un Amante: di giorno muore solo lui.':'';
+    sheet(`<div class="hero">${av(p.role,p)}<div><h3>Al rogo ${esc(p.name)}?</h3><p class="team-${r.team}" style="margin:4px 0 0;font-weight:900">${esc(r.name)}</p></div></div>${note?`<div class="warn">${note}</div>`:''}
+    <div class="row" style="margin-top:16px"><button class="g" id="lx">Ci ripensiamo</button><button class="r" id="lo">Lincia!</button></div>`,()=>{
+      $('lx').onclick=close;$('lo').onclick=()=>{close();snap();p.alive=false;p.death=`Giorno ${S.night}: linciato`;S.lastLynched=p.id;log(`<i>${p.name}</i> linciato (${r.name})`);if(p.role==='pazzo'){S.pazzoWin=true;log('Il Pazzo vince la partita!')}
+        fx(`<svg viewBox="0 0 100 100">${tomb}</svg><div class="t">Addio ${esc(p.name)}!</div>`,'tr',1600);render()}})}
+};
+$('noLynch').onclick=()=>{snap();log('Nessun linciaggio');render()};
+$('toNight').onclick=()=>ask(`Iniziare la notte ${S.night+1}?`,'Cala la notte',()=>{snap();S.night++;S.phase='notte';S.step=0;S.marks={};S.view='notte';stopT();fx(moonSvg+'<div class="t">Cala la notte…<br>Tutti a dormire!</div>','tr',1600);render()});
+let T=180,tid=null;
+const tdraw=()=>$('timer').textContent=`${Math.floor(T/60)}:${String(T%60).padStart(2,'0')}`;
+const stopT=()=>{clearInterval(tid);tid=null;$('tGo').textContent='Avvia'};
+$('tGo').onclick=()=>{if(tid)return stopT();$('tGo').textContent='Pausa';tid=setInterval(()=>{T=Math.max(0,T-1);tdraw();if(!T){stopT();$('timer').style.color='var(--red)';try{navigator.vibrate?.([300,150,300])}catch(e){}}},1000)};
+$('tPlus').onclick=()=>{T+=30;$('timer').style.color='';tdraw()};$('tMinus').onclick=()=>{T=Math.max(0,T-30);tdraw()};
+
+/* ---------- ruoli ---------- */
+function roles(){
+  let k=0;
+  $('rlist').innerHTML=S.roles.map((r,i)=>`<div class="rc" data-e="${i}"><div class="top t-${r.team}">${r.card?`<span class="pc">${esc(r.card)}</span>`:''}${av(r.id)}<div><h3>${esc(r.name)}</h3><div class="tags"><span class="tag">${TEAMS[r.team]}</span><span class="tag">${WHEN[r.when]}</span></div></div>${r.when!=='never'?`<span class="num">${++k}</span>`:''}</div>
+  <p>${esc(r.desc)}</p></div>`).join('');
+}
+function editRole(i){
+  const r=i==null?{id:'r'+Date.now(),card:'',seen:'buono',name:'',team:'villaggio',when:'never',act:'none',desc:'',call:''}:S.roles[i];
+  const sel=(o,v,id)=>`<select id="${id}">${Object.entries(o).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  sheet(`<h3>${i==null?'Nuova carta ruolo':'Modifica ruolo'}</h3>
+  <label class="muted">Nome</label><input id="rn" value="${esc(r.name)}">
+  <div class="row"><div><label class="muted">Squadra</label>${sel(TEAMS,r.team,'rt')}</div><div><label class="muted">Di notte</label>${sel(WHEN,r.when,'rw')}</div></div>
+  <div class="row"><div><label class="muted">Carta</label><input id="rcard" value="${esc(r.card||'')}" placeholder="es. 8"></div><div><label class="muted">Il Veggente lo vede</label>${sel({buono:'Buono',cattivo:'Cattivo'},r.seen||(r.team==='lupi'?'cattivo':'buono'),'rse')}</div></div>
+  <label class="muted">Azione</label>${sel(ACTS,r.act,'ra')}
+  <label class="muted">Regole</label><textarea id="rd">${esc(r.desc)}</textarea>
+  <label class="muted">Frase da leggere</label><textarea id="rc">${esc(r.call)}</textarea>
+  ${i!=null?`<div class="row" style="margin-top:10px"><button class="g" id="ru" ${i?'':'disabled'}>Chiama prima</button><button class="g" id="rdn">Chiama dopo</button><button class="g" id="rx">Elimina</button></div>`:''}
+  <div class="row" style="margin-top:10px"><button class="g" id="rk">Annulla</button><button class="p" id="rs">Salva</button></div>`,()=>{
+    $('rk').onclick=close;
+    $('rs').onclick=()=>{const n=$('rn').value.trim();if(!n)return;snap();Object.assign(r,{card:$('rcard').value.trim(),seen:$('rse').value,name:n,team:$('rt').value,when:$('rw').value,act:$('ra').value,desc:$('rd').value,call:$('rc').value});if(i==null){const j=S.roles.findIndex(x=>x.when==='never');S.roles.splice(j<0?S.roles.length:j,0,r)}close();render()};
+    if(i!=null){
+      const mv=d=>()=>{const j=i+d;if(j<0||j>=S.roles.length)return;snap();S.roles.splice(i,1);S.roles.splice(j,0,r);close();render()};
+      $('ru').onclick=mv(-1);$('rdn').onclick=mv(1);
+      $('rx').onclick=()=>{if(S.players.some(p=>p.role===r.id)){$('rx').textContent='In uso da un giocatore';return}snap();S.roles.splice(i,1);close();render()};
+    }});
+}
+$('rlist').onclick=e=>{const b=e.target.closest('[data-e]');if(b)editRole(+b.dataset.e)};
+$('addRole').onclick=()=>editRole(null);
+
+/* ---------- diario ---------- */
+function diary(){
+  $('notes').value=S.notes||'';
+  let cur='',h='';
+  S.log.forEach(l=>{if(l.h!==cur){cur=l.h;h+=`<h3 style="margin:12px 0 4px;color:var(--gold)">${esc(cur)}</h3>`}h+=`<div class="log">${esc(l.t).replace(/&lt;i&gt;(.*?)&lt;\/i&gt;/g,'<i>$1</i>')}</div>`});
+  $('log').innerHTML=h||'<p class="muted">Il diario si riempie man mano che giochi.</p>';
+}
+$('notes').oninput=e=>{S.notes=e.target.value;save()};
+$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());render()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));$('copy').textContent='Copiato!'}catch(e){sheet(`<h3>Copia questo testo</h3><textarea style="min-height:200px">${esc(JSON.stringify(S))}</textarea><button class="p" id="cx" style="width:100%;margin-top:8px">Chiudi</button>`,()=>{$('cx').onclick=close})}};
+$('paste').onclick=()=>sheet(`<h3>Incolla il backup</h3><textarea id="bk" style="min-height:200px"></textarea><div class="row" style="margin-top:8px"><button class="g" id="bx">Annulla</button><button class="p" id="bo">Ripristina</button></div>`,()=>{$('bx').onclick=close;$('bo').onclick=()=>{try{const n=JSON.parse($('bk').value);if(!n.players)throw 0;snap();S=n;close();render()}catch(e){$('bo').textContent='Testo non valido'}}});
+
+/* ---------- render ---------- */
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){S.view=b.dataset.v;render();scrollTo(0,0)}};
+function render(){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+S.view));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+  $('sample').hidden=!S.sample;
+  header();table();plist();night();day();roles();diary();save();
+}
+tdraw();render();
+try{if(location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker?.register('sw.js')}catch(e){}
+try{const lock=async()=>{try{await navigator.wakeLock?.request('screen')}catch(e){}};lock();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&lock())}catch(e){}
+}
+</script>
+</body></html>
